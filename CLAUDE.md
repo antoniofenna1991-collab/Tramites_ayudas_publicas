@@ -1,0 +1,56 @@
+# GPS burocrático
+
+## Producto
+
+Guía de trámites para España. El usuario indica su situación vital y su municipio, y la app le dice qué hacer, en qué orden, qué documentos necesita y dónde hacerlo, derivándole a la fuente oficial.
+
+- **Piloto:** itinerario de nacimiento en Granollers (asalariado y autónomo). Fuera de ahí, solo pasos estatales y catalanes, con enlace al organismo.
+- **Fuera del piloto:** adopción, partos múltiples y hospitalización del bebé (se muestra un aviso que remite a la Seguridad Social).
+- **Más adelante:** cuentas con Supabase, radar de ayudas y BDNS, notificaciones, app móvil, catalán.
+
+## Principios
+
+- Nunca afirmar algo que no se pueda sostener: si falta un dato, se pregunta; no se supone. Las condiciones se evalúan en tres estados: `cumple`, `no_cumple`, `faltan_datos`.
+- Todo dato publicado lleva fuente oficial y fecha de revisión. No se inventan direcciones ni plazos.
+- Sin cuentas en el piloto: el progreso vive en el navegador y no se guardan datos personales en servidor.
+
+## Stack
+
+Monorepo con pnpm y Turborepo, TypeScript estricto, Node 24.
+
+```
+apps/web        Next.js (App Router) y Tailwind, mobile-first
+apps/mobile     Hueco reservado para Expo, fuera del workspace
+packages/core   Dominio y lógica, sin dependencias de UI ni de framework
+```
+
+TypeScript está fijado en 6.0.x porque `typescript-eslint` aún no admite la 7, y ESLint en 9 porque los plugins de `eslint-config-next` aún no admiten la 10.
+
+## Comandos
+
+```
+pnpm install
+pnpm dev
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm format
+```
+
+Turbo necesita `pnpm` en el PATH. En Windows, si Node está en `C:\Program Files`, `corepack enable pnpm` requiere una terminal de administrador; `corepack pnpm <comando>` no basta para las tareas de Turbo.
+
+## Convenciones
+
+- El dominio se nombra en castellano (`itinerario`, `paso`, `territorio`).
+- `packages/core` solo contiene funciones puras; la fecha actual se pasa como parámetro.
+- Una rama y un PR por fase. Antes de cerrar una fase deben pasar lint, typecheck, tests y build.
+- Mantener este archivo al día.
+
+## Fases
+
+0. Scaffolding, tooling y CI.
+1. `core`: territorio, itinerarios, dependencias entre pasos y condiciones de tres estados.
+2. Contenido: itinerario de nacimiento en Granollers, con los datos pendientes confirmados.
+3. Web: situación y municipio, preguntas mínimas, itinerario, checklist, SEO y e2e con Playwright.
+4. Más itinerarios y municipios.

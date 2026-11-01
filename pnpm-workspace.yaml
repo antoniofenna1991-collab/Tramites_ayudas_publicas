@@ -1,0 +1,8 @@
+# apps/mobile queda fuera a propósito: es un hueco reservado, sin paquete todavía.
+packages:
+  - apps/web
+  - packages/*
+
+# esbuild trae su binario como dependencia opcional; su script de instalación no hace falta.
+allowBuilds:
+  esbuild: false
