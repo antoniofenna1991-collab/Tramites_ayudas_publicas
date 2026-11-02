@@ -82,6 +82,10 @@ Turbo necesita `pnpm` en el PATH. En Windows, si Node está en `C:\Program Files
 4. Más itinerarios y municipios.
 5. Despliegue en Vercel, al final; hasta entonces se trabaja en local.
 
+## Municipios
+
+La ubicación siempre se pide por municipio, nunca por provincia. `apps/web/public/municipios.json` se genera con `scripts/generar-municipios.py` a partir del diccionario anual del INE, y conviene regenerarlo cada año.
+
 ## Vista previa del contenido
 
 Con `pnpm dev` (o `NEXT_PUBLIC_VISTA_PREVIA=1` en la compilación) la web muestra los borradores con un aviso, para poder revisarlos. Una compilación normal no los muestra ni los indexa hasta que todo el itinerario esté `revisada`. No activar esa variable en producción.

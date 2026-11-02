@@ -10,7 +10,12 @@ test("un asalariado de Granollers sigue su itinerario y conserva el avance", asy
   const baja = page.locator('[data-paso="solicitar-baja"]');
   await expect(baja).toHaveAttribute("data-estado", "falta_informacion");
 
-  await page.getByLabel("¿Dónde vives?").selectOption("granollers");
+  const municipio = page.getByLabel("¿En qué municipio vives?");
+  await municipio.fill("granollers");
+  await page.getByRole("button", { name: "Granollers (Barcelona)" }).click();
+  await expect(page.getByTestId("municipio-elegido")).toHaveText(
+    "Granollers (Barcelona)",
+  );
   await page.getByText("Trabajo para una empresa").click();
   await page
     .getByRole("group", { name: /hospital/ })
@@ -44,6 +49,28 @@ test("un asalariado de Granollers sigue su itinerario y conserva el avance", asy
 
   await page.getByRole("button", { name: /Borrar mis respuestas/ }).click();
   await expect(page.getByTestId("avance")).toHaveText("0 de 8 hechos");
+});
+
+test("otro municipio se busca sin acentos y no recibe datos de Granollers", async ({
+  page,
+}) => {
+  await page.goto("/nacimiento");
+  const municipio = page.getByLabel("¿En qué municipio vives?");
+  await municipio.fill("zzzz");
+  await expect(page.getByText("No encontramos ese municipio")).toBeVisible();
+  await municipio.fill("lhospitalet");
+  await page
+    .getByRole("button", { name: "L'Hospitalet de Llobregat (Barcelona)" })
+    .click();
+
+  await expect(page.getByText("Aún no tenemos las oficinas")).toBeVisible();
+  await expect(page.locator('[data-paso="empadronamiento"]')).toContainText(
+    "Tu ayuntamiento",
+  );
+  await expect(page.locator('[data-paso="tarjeta-sanitaria"]')).toContainText(
+    "CatSalut",
+  );
+  await expect(page.locator("body")).not.toContainText("Josep Umbert");
 });
 
 test("calcula el último día para avisar a la empresa", async ({ page }) => {
