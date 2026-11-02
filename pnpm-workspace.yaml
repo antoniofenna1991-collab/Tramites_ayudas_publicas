@@ -3,6 +3,15 @@ packages:
   - apps/web
   - packages/*
 
-# esbuild trae su binario como dependencia opcional; su script de instalación no hace falta.
+# Traen su binario como dependencia opcional; sus scripts de instalación no hacen falta.
 allowBuilds:
   esbuild: false
+  unrs-resolver: false
+
+# Defensas frente a paquetes comprometidos.
+minimumReleaseAge: 10080 # No instalar versiones con menos de 7 días.
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+# Versiones antiguas, publicadas antes de que el paquete adoptara la procedencia firmada.
+trustPolicyExclude:
+  - semver@6.3.1

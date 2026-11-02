@@ -68,7 +68,8 @@ Turbo necesita `pnpm` en el PATH. En Windows, si Node está en `C:\Program Files
 
 - `ci.yml`: formato, lint, tipos, tests y build.
 - `seguridad.yml`: OSV-Scanner (vulnerabilidades y paquetes maliciosos), Gitleaks (secretos), Semgrep (código) y ClamAV (malware). Se ejecuta también cada lunes.
-- `dependabot.yml`: actualizaciones semanales hacia `development`.
+- `osv-scanner.toml`: excepciones de vulnerabilidades, siempre con motivo y caducidad.
+- `dependabot.yml`: actualizaciones semanales hacia `development`, y pnpm no instala versiones con menos de 7 días.
 - El repo es privado: CodeQL y dependency-review requieren GitHub Advanced Security, por eso no se usan.
 
 ## Fases

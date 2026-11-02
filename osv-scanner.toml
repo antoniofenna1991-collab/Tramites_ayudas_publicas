@@ -1,0 +1,6 @@
+# Cada excepción debe tener motivo y caducidad: al vencer, el escaneo vuelve a fallar.
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-01-31
+reason = "minimatch solo llega por ESLint, en desarrollo; no se despliega. El DoS exige patrones controlados por un atacante y aquí salen de la configuración del repo. El arreglo (v11) es incompatible con ESLint 9."

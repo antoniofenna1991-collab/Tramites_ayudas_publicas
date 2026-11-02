@@ -27,6 +27,9 @@ jobs:
   seguridad:
     needs: rama
     uses: ./.github/workflows/seguridad.yml
+    permissions:
+      contents: read
+      pull-requests: read
 
   publicar:
     name: Crear etiqueta y lanzamiento
