@@ -26,6 +26,17 @@ packages/core   Dominio y lógica, sin dependencias de UI ni de framework
 
 TypeScript está fijado en 6.0.x porque `typescript-eslint` aún no admite la 7, y ESLint en 9 porque los plugins de `eslint-config-next` aún no admiten la 10.
 
+## Dominio (`packages/core`)
+
+- `perfil`: datos opcionales del usuario. Para añadir un dato, se declara en `CAMPOS` y `PerfilSchema`.
+- `condicion` y `evaluar`: reglas JSON y motor de tres estados. Un rango que no permite decidir da `faltan_datos` con motivo `impreciso`.
+- `territorio`: códigos INE y qué ámbito cubre cada territorio.
+- `plazo`: plazos relativos en días naturales. Los días hábiles se modelan como `sin_calculo`, no se calculan.
+- `itinerario`: pasos, documentos y validación del grafo. Todo paso necesita una variante estatal y todo documento de trámite, un paso previo que lo produzca.
+- `plan`: combina itinerario, perfil, territorio y avance. Nunca muestra variantes en borrador.
+
+Exigimos un 100 % de cobertura en `core`, y `src/__fixtures__` solo contiene datos de prueba, no contenido publicable.
+
 ## Comandos
 
 ```
