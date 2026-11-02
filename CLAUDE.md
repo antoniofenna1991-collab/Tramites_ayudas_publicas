@@ -22,6 +22,7 @@ Monorepo con pnpm y Turborepo, TypeScript estricto, Node 24.
 apps/web        Next.js (App Router) y Tailwind, mobile-first
 apps/mobile     Hueco reservado para Expo, fuera del workspace
 packages/core   Dominio y lógica, sin dependencias de UI ni de framework
+packages/contenido  Itinerarios verificados; se validan con core. Revisión en docs/revision-*.md
 ```
 
 TypeScript está fijado en 6.0.x porque `typescript-eslint` aún no admite la 7, y ESLint en 9 porque los plugins de `eslint-config-next` aún no admiten la 10.
