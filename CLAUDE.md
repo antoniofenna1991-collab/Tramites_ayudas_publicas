@@ -55,8 +55,21 @@ Turbo necesita `pnpm` en el PATH. En Windows, si Node está en `C:\Program Files
 
 - El dominio se nombra en castellano (`itinerario`, `paso`, `territorio`).
 - `packages/core` solo contiene funciones puras; la fecha actual se pasa como parámetro.
-- Una rama y un PR por fase. Antes de cerrar una fase deben pasar lint, typecheck, tests y build.
+- Una rama y un PR por fase, siempre hacia `development`. Antes de cerrar una fase deben pasar lint, typecheck, tests y build.
+- Las acciones de GitHub se fijan a un commit exacto, con la versión en un comentario.
 - Mantener este archivo al día.
+
+## Ramas y lanzamientos
+
+- `development` integra el trabajo; `master` contiene solo lo que se lanza.
+- Para lanzar: PR de `development` a `master` y, tras fusionarlo, ejecutar el workflow **Lanzamiento** sobre `master` eligiendo patch, minor o major. Repite CI y seguridad, crea la etiqueta `vX.Y.Z` y el GitHub Release con notas generadas.
+
+## Pipeline
+
+- `ci.yml`: formato, lint, tipos, tests y build.
+- `seguridad.yml`: OSV-Scanner (vulnerabilidades y paquetes maliciosos), Gitleaks (secretos), Semgrep (código) y ClamAV (malware). Se ejecuta también cada lunes.
+- `dependabot.yml`: actualizaciones semanales hacia `development`.
+- El repo es privado: CodeQL y dependency-review requieren GitHub Advanced Security, por eso no se usan.
 
 ## Fases
 
