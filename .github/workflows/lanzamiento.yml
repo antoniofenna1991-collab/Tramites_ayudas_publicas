@@ -1,0 +1,54 @@
+name: Lanzamiento
+
+on:
+  workflow_dispatch:
+    inputs:
+      incremento:
+        description: "Tipo de versión: patch (arreglos), minor (novedades), major (cambios incompatibles)"
+        type: choice
+        required: true
+        default: minor
+        options: [patch, minor, major]
+
+permissions:
+  contents: read
+
+jobs:
+  rama:
+    name: Comprobar que es master
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$GITHUB_REF" = "refs/heads/master"
+
+  ci:
+    needs: rama
+    uses: ./.github/workflows/ci.yml
+
+  seguridad:
+    needs: rama
+    uses: ./.github/workflows/seguridad.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  publicar:
+    name: Crear etiqueta y lanzamiento
+    needs: [ci, seguridad]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          INCREMENTO: ${{ inputs.incremento }}
+        run: |
+          ultima=$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // "v0.0.0"')
+          IFS=. read -r mayor menor parche <<< "${ultima#v}"
+          case "$INCREMENTO" in
+            major) version="v$((mayor + 1)).0.0" ;;
+            minor) version="v$mayor.$((menor + 1)).0" ;;
+            patch) version="v$mayor.$menor.$((parche + 1))" ;;
+          esac
+          gh release create "$version" --target "$GITHUB_SHA" --title "$version" --generate-notes
