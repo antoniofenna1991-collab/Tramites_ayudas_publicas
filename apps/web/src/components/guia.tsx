@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   construirPlan,
   evaluarPlazo,
+  territorioDesdeMunicipio,
   type CampoId,
   type Itinerario,
   type PasoPlan,
@@ -14,11 +15,7 @@ import {
   borrarProgreso,
   useProgreso,
 } from "@/lib/progreso";
-import {
-  GRANOLLERS,
-  PROVINCIAS,
-  territorioDeUbicacion,
-} from "@/lib/ubicaciones";
+import { BuscadorMunicipio } from "@/components/buscador-municipio";
 
 type Opcion = { etiqueta: string; valor: string | boolean };
 
@@ -269,7 +266,13 @@ export function Guia({
 }) {
   const progreso = useProgreso();
   const [hoy] = useState(hoyLocal);
-  const territorio = territorioDeUbicacion(progreso.ubicacion);
+  const territorio = territorioDesdeMunicipio(progreso.municipio);
+  const tieneOficinasLocales = itinerario.pasos.some((paso) =>
+    paso.variantes.some(
+      ({ ambito }) =>
+        ambito.nivel === "municipio" && ambito.municipio === progreso.municipio,
+    ),
+  );
   const plan = construirPlan(itinerario, {
     perfil: progreso.perfil,
     territorio,
@@ -305,29 +308,19 @@ export function Guia({
         </p>
 
         <div>
-          <label className="font-medium" htmlFor="ubicacion">
-            ¿Dónde vives?
+          <label className="font-medium" htmlFor="municipio">
+            ¿En qué municipio vives?
           </label>
-          <select
-            id="ubicacion"
-            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
-            value={progreso.ubicacion}
-            onChange={(evento) =>
-              actualizarProgreso({ ubicacion: evento.target.value })
+          <BuscadorMunicipio
+            seleccionado={progreso.municipioNombre}
+            alElegir={(municipio, municipioNombre) =>
+              actualizarProgreso({ municipio, municipioNombre })
             }
-          >
-            <option value="">Sin indicar</option>
-            <option value={GRANOLLERS}>Granollers</option>
-            {PROVINCIAS.map(([codigo, nombre]) => (
-              <option key={codigo} value={codigo}>
-                {nombre}
-              </option>
-            ))}
-          </select>
-          {progreso.ubicacion && progreso.ubicacion !== GRANOLLERS && (
+          />
+          {progreso.municipio && !tieneOficinasLocales && (
             <p className="mt-1 text-sm text-slate-600">
-              De momento solo detallamos las oficinas de Granollers. Para tu
-              zona te indicamos a qué organismo acudir.
+              Aún no tenemos las oficinas de tu municipio: te indicamos a qué
+              organismo acudir.
             </p>
           )}
         </div>

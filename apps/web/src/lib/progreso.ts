@@ -3,7 +3,9 @@ import { FechaSchema, PerfilSchema, type Perfil } from "@tramites/core";
 
 /** Todo se guarda solo en este navegador: no sale de aquí ni llega a un servidor. */
 export interface Progreso {
-  ubicacion: string;
+  /** Código INE del municipio y su nombre para mostrarlo. */
+  municipio: string;
+  municipioNombre: string;
   perfil: Perfil;
   completados: string[];
   inicioIntervalo: string;
@@ -11,7 +13,8 @@ export interface Progreso {
 
 const CLAVE = "gps-burocratico:nacimiento:v1";
 const VACIO: Progreso = {
-  ubicacion: "",
+  municipio: "",
+  municipioNombre: "",
   perfil: {},
   completados: [],
   inicioIntervalo: "",
@@ -26,8 +29,13 @@ function interpretar(texto: string | null): Progreso {
     const datos = JSON.parse(texto) as Partial<Progreso>;
     const perfil = PerfilSchema.safeParse(datos.perfil);
     const fecha = FechaSchema.safeParse(datos.inicioIntervalo);
+    const municipioValido =
+      typeof datos.municipio === "string" &&
+      /^\d{5}$/.test(datos.municipio) &&
+      typeof datos.municipioNombre === "string";
     return {
-      ubicacion: typeof datos.ubicacion === "string" ? datos.ubicacion : "",
+      municipio: municipioValido ? (datos.municipio as string) : "",
+      municipioNombre: municipioValido ? (datos.municipioNombre as string) : "",
       perfil: perfil.success ? perfil.data : {},
       completados: Array.isArray(datos.completados)
         ? datos.completados.filter((id) => typeof id === "string")

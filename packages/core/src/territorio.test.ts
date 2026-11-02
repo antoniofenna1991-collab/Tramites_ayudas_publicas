@@ -3,7 +3,6 @@ import {
   AmbitoSchema,
   especificidad,
   territorioDesdeMunicipio,
-  territorioDesdeProvincia,
   TerritorioSchema,
 } from "./territorio";
 
@@ -25,16 +24,6 @@ describe("territorioDesdeMunicipio", () => {
       expect(territorioDesdeMunicipio(codigo)).toBeNull();
     },
   );
-});
-
-describe("territorioDesdeProvincia", () => {
-  it("deriva la comunidad y rechaza códigos desconocidos", () => {
-    expect(territorioDesdeProvincia("17")).toEqual({
-      comunidad: "09",
-      provincia: "17",
-    });
-    expect(territorioDesdeProvincia("99")).toBeNull();
-  });
 });
 
 describe("TerritorioSchema", () => {

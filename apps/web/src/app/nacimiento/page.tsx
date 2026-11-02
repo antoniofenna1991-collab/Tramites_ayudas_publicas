@@ -31,7 +31,8 @@ export default function PaginaNacimiento() {
       )}
       <p className="mt-8 border-t border-slate-200 pt-4 text-xs text-slate-500">
         Guía orientativa, no asesoramiento legal. Comprueba siempre los
-        requisitos en la fuente oficial antes de hacer un trámite.
+        requisitos en la fuente oficial antes de hacer un trámite. Lista de
+        municipios: INE.
       </p>
     </main>
   );
