@@ -91,6 +91,14 @@ export function territorioDesdeMunicipio(codigo: string): Territorio | null {
   };
 }
 
+/** Territorio a partir de un código de provincia; null si no existe. */
+export function territorioDesdeProvincia(codigo: string): Territorio | null {
+  const comunidadProvincia = COMUNIDAD_POR_PROVINCIA[codigo];
+  return comunidadProvincia === undefined
+    ? null
+    : { comunidad: comunidadProvincia, provincia: codigo };
+}
+
 /**
  * Grado de especificidad con que un ámbito cubre un territorio: mayor cuanto más
  * local, y null si no lo cubre. Un territorio desconocido solo lo cubre el Estado.

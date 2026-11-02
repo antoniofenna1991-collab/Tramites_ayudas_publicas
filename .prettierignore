@@ -3,3 +3,5 @@ dist/
 .next/
 .turbo/
 coverage/
+test-results/
+playwright-report/

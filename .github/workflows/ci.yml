@@ -25,3 +25,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm --filter @tramites/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
