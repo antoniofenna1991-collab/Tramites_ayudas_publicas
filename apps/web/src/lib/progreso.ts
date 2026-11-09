@@ -9,6 +9,8 @@ export interface Progreso {
   perfil: Perfil;
   completados: string[];
   inicioIntervalo: string;
+  /** Preguntas que la persona ha preferido no responder. */
+  saltadas: string[];
 }
 
 const CLAVE = "gps-burocratico:nacimiento:v1";
@@ -18,6 +20,7 @@ const VACIO: Progreso = {
   perfil: {},
   completados: [],
   inicioIntervalo: "",
+  saltadas: [],
 };
 
 let enMemoria: Progreso | null = null;
@@ -41,6 +44,9 @@ function interpretar(texto: string | null): Progreso {
         ? datos.completados.filter((id) => typeof id === "string")
         : [],
       inicioIntervalo: fecha.success ? fecha.data : "",
+      saltadas: Array.isArray(datos.saltadas)
+        ? datos.saltadas.filter((id) => typeof id === "string")
+        : [],
     };
   } catch {
     return VACIO;

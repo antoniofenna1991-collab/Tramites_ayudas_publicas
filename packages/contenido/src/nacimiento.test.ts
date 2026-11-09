@@ -159,6 +159,25 @@ describe("contenido de nacimiento", () => {
     );
   });
 
+  it("fuera de Granollers los documentos del padrón son orientativos y no piden la autorización", () => {
+    const territorio = territorioDesdeMunicipio("08101");
+    const padron = paso("empadronamiento", { territorio });
+    expect(padron.documentosOrientativos).toBe(true);
+    expect(
+      padron.documentos.flatMap((d) => d.opciones.map((o) => o.id)),
+    ).not.toContain("autorizacion-otro-progenitor");
+    expect(plan({ territorio }).preguntas.map((p) => p.campo)).not.toContain(
+      "empadronamientoConAmbosProgenitores",
+    );
+    expect(paso("empadronamiento").documentosOrientativos).toBe(false);
+    expect(
+      paso("tarjeta-sanitaria", { territorio }).documentosOrientativos,
+    ).toBe(false);
+    expect(
+      paso("tarjeta-sanitaria", { territorio: MADRID }).documentosOrientativos,
+    ).toBe(true);
+  });
+
   it("otro municipio de Cataluña no recibe datos de Granollers", () => {
     const territorio = territorioDesdeMunicipio("08019");
     const perfil = asalariado;

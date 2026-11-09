@@ -14,26 +14,21 @@ export const metadata: Metadata = {
 };
 
 export default function PaginaNacimiento() {
-  return (
-    <main className="mx-auto max-w-2xl px-4 py-6">
-      <Link className="text-sm text-slate-600 underline" href="/">
-        Volver al inicio
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold">{nacimiento.titulo}</h1>
-      <p className="mt-2 mb-6 text-slate-700">{nacimiento.resumen}</p>
-      {itinerario ? (
-        <Guia itinerario={itinerario} vistaPrevia={esVistaPrevia} />
-      ) : (
-        <p className="rounded-xl bg-slate-50 p-4 font-medium">
-          Esta guía está en revisión. La publicaremos cuando hayamos comprobado
-          cada dato con su fuente oficial.
-        </p>
-      )}
-      <p className="mt-8 border-t border-slate-200 pt-4 text-xs text-slate-500">
-        Guía orientativa, no asesoramiento legal. Comprueba siempre los
-        requisitos en la fuente oficial antes de hacer un trámite. Lista de
-        municipios: INE.
-      </p>
-    </main>
-  );
+  if (!itinerario) {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center bg-slate-50 px-4">
+        <div className="w-full max-w-2xl">
+          <h1 className="text-3xl font-bold">{nacimiento.titulo}</h1>
+          <p className="mt-4 text-lg">
+            Esta guía está en revisión. La publicaremos cuando hayamos
+            comprobado cada dato con su fuente oficial.
+          </p>
+          <Link className="mt-4 inline-block underline" href="/">
+            Volver al inicio
+          </Link>
+        </div>
+      </main>
+    );
+  }
+  return <Guia itinerario={itinerario} vistaPrevia={esVistaPrevia} />;
 }

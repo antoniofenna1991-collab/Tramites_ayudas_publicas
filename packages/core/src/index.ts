@@ -7,3 +7,4 @@ export * from "./perfil";
 export * from "./plan";
 export * from "./plazo";
 export * from "./territorio";
+export * from "./texto";

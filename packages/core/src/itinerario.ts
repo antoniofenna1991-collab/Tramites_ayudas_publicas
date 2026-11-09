@@ -24,16 +24,6 @@ export const CanalSchema = z.strictObject({
   requiereCita: z.boolean().optional(),
 });
 
-/** Dónde y cómo se hace un paso en un ámbito territorial. */
-export const VarianteSchema = z.strictObject({
-  ambito: AmbitoSchema,
-  organismo: z.string().min(1),
-  canales: z.array(CanalSchema).min(1),
-  notas: z.array(z.string().min(1)).optional(),
-  fuentes: z.array(FuenteSchema).min(1),
-  revision: RevisionSchema,
-});
-
 export const DocumentoSchema = z.strictObject({
   id: IdSchema,
   nombre: z.string().min(1),
@@ -49,6 +39,18 @@ export const RequisitoDocumentalSchema = z.strictObject({
   nota: z.string().min(1).optional(),
 });
 
+/** Dónde y cómo se hace un paso en un ámbito territorial. */
+export const VarianteSchema = z.strictObject({
+  ambito: AmbitoSchema,
+  organismo: z.string().min(1),
+  canales: z.array(CanalSchema).min(1),
+  /** Documentos verificados para este ámbito; sustituyen a los generales del paso. */
+  necesita: z.array(RequisitoDocumentalSchema).optional(),
+  notas: z.array(z.string().min(1)).optional(),
+  fuentes: z.array(FuenteSchema).min(1),
+  revision: RevisionSchema,
+});
+
 export const PasoSchema = z.strictObject({
   id: IdSchema,
   titulo: z.string().min(1),
@@ -56,6 +58,11 @@ export const PasoSchema = z.strictObject({
   aplicaSi: CondicionSchema.optional(),
   dependeDe: z.array(IdSchema),
   necesita: z.array(RequisitoDocumentalSchema),
+  /**
+   * Cada territorio fija sus documentos: sin una lista verificada para el ámbito
+   * del usuario, `necesita` solo se presenta como orientación.
+   */
+  documentosLocales: z.boolean().optional(),
   produce: z.array(IdSchema),
   plazo: PlazoSchema,
   /** El paso se repite, por ejemplo una vez por cada intervalo de baja. */
@@ -170,7 +177,11 @@ export const ItinerarioSchema = z
 
     for (const paso of pasos) {
       const previos = ancestros(paso.id, porId);
-      for (const { unoDe } of paso.necesita) {
+      const requisitos = [
+        ...paso.necesita,
+        ...paso.variantes.flatMap((v) => v.necesita ?? []),
+      ];
+      for (const { unoDe } of requisitos) {
         for (const id of unoDe) {
           const documento = documentoPorId.get(id);
           if (documento === undefined) {

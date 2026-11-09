@@ -253,6 +253,89 @@ describe("documentos", () => {
   });
 });
 
+describe("documentos por territorio", () => {
+  const fuente = { titulo: "F", url: "https://example.org" };
+  const revision = { estado: "revisada", revisadoEl: "2026-01-01" };
+  const variante = {
+    organismo: "O",
+    canales: [{ tipo: "presencial", descripcion: "D" }],
+    fuentes: [fuente],
+    revision,
+  };
+  const itinerario = ItinerarioSchema.parse({
+    id: "local",
+    titulo: "T",
+    resumen: "R",
+    fueraDeAlcance: [],
+    documentos: [
+      { id: "general", nombre: "General", origen: "externo" },
+      { id: "local", nombre: "Local", origen: "externo" },
+    ],
+    pasos: [
+      {
+        id: "a",
+        titulo: "T",
+        descripcion: "D",
+        dependeDe: [],
+        necesita: [{ unoDe: ["general"] }],
+        documentosLocales: true,
+        produce: [],
+        plazo: { tipo: "sin_plazo" },
+        fuentes: [fuente],
+        revision,
+        variantes: [
+          { ...variante, ambito: { nivel: "estatal" } },
+          {
+            ...variante,
+            ambito: { nivel: "municipio", municipio: "08096" },
+            necesita: [
+              {
+                unoDe: ["local"],
+                aplicaSi: {
+                  campo: "familiaMonoparental",
+                  op: "eq",
+                  valor: true,
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  const paso = (territorio: EntradaPlan["territorio"]) => {
+    const resultado = construirPlan(itinerario, { perfil: {}, territorio });
+    return { ...resultado.pasos[0], preguntas: resultado.preguntas };
+  };
+
+  it("usa la lista verificada del municipio y sus preguntas", () => {
+    const local = paso(GRANOLLERS_TERRITORIO);
+    expect(local.documentos?.[0]?.opciones[0]?.id).toBe("local");
+    expect(local.documentosOrientativos).toBe(false);
+    expect(local.preguntas).toEqual([
+      { campo: "familiaMonoparental", motivo: "ausente" },
+    ]);
+  });
+
+  it("en otro municipio la lista general es solo orientativa", () => {
+    const otro = paso({ comunidad: "13", provincia: "28", municipio: "28079" });
+    expect(otro.documentos?.[0]?.opciones[0]?.id).toBe("general");
+    expect(otro.documentosOrientativos).toBe(true);
+    expect(otro.preguntas).toEqual([]);
+  });
+
+  it("un paso sin documentos locales nunca es orientativo", () => {
+    expect(pasoPlan("registro-civil").documentosOrientativos).toBe(false);
+  });
+
+  it("rechaza un documento desconocido en una variante", () => {
+    const entrada = structuredClone(itinerario);
+    const local = entrada.pasos[0]?.variantes[1];
+    if (local) local.necesita = [{ unoDe: ["fantasma"] }];
+    expect(ItinerarioSchema.safeParse(entrada).success).toBe(false);
+  });
+});
+
 describe("territorio", () => {
   const padron = pasoItinerario("padron");
   const organismo = (territorio: Parameters<typeof resolverVariante>[1]) =>

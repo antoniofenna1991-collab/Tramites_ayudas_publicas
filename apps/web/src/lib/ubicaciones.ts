@@ -1,3 +1,5 @@
+import { normalizarTexto } from "@tramites/core";
+
 export const NOMBRE_PROVINCIA: Readonly<Record<string, string>> = {
   "01": "Álava",
   "02": "Albacete",
@@ -57,17 +59,6 @@ export type Municipio = readonly [codigo: string, nombre: string];
 
 const MAXIMO_RESULTADOS = 8;
 
-export function normalizar(texto: string): string {
-  return texto
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/['’·.]/g, "")
-    .replace(/[-/,]/g, " ")
-    .replace(/\s+/g, " ")
-    .toLowerCase()
-    .trim();
-}
-
 export function nombreCompleto([codigo, nombre]: Municipio): string {
   return `${nombre} (${NOMBRE_PROVINCIA[codigo.slice(0, 2)] ?? ""})`;
 }
@@ -77,12 +68,12 @@ export function buscarMunicipios(
   municipios: readonly Municipio[],
   texto: string,
 ): Municipio[] {
-  const consulta = normalizar(texto);
+  const consulta = normalizarTexto(texto);
   if (consulta.length < 2) return [];
   const alInicio: Municipio[] = [];
   const dentro: Municipio[] = [];
   for (const municipio of municipios) {
-    const nombre = normalizar(municipio[1]);
+    const nombre = normalizarTexto(municipio[1]);
     if (nombre.startsWith(consulta)) alInicio.push(municipio);
     else if (nombre.includes(consulta)) dentro.push(municipio);
   }

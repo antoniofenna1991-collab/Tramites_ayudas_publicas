@@ -253,24 +253,13 @@ export const nacimiento: Itinerario = ItinerarioSchema.parse({
       dependeDe: INSCRIPCION,
       necesita: [
         { unoDe: ["libro-familia", "certificado-nacimiento"] },
-        {
-          unoDe: ["identidad"],
-          nota: "De la madre, el padre o el tutor legal que lo solicita.",
-        },
-        {
-          unoDe: ["autorizacion-otro-progenitor"],
-          aplicaSi: {
-            campo: "empadronamientoConAmbosProgenitores",
-            op: "eq",
-            valor: false,
-          },
-          nota: "Si se empadrona solo con uno de los progenitores.",
-        },
+        { unoDe: ["identidad"] },
       ],
+      documentosLocales: true,
       produce: ["certificado-empadronamiento"],
       plazo: { tipo: "sin_plazo" },
       avisos: [
-        "Cada ayuntamiento fija sus requisitos; esta lista es la de Granollers. En algunos el alta se hace de oficio a partir del Registro Civil.",
+        "En algunos ayuntamientos el alta se hace de oficio a partir del Registro Civil: pregúntalo antes de ir.",
       ],
       fuentes: [fuentes.padroGranollers, fuentes.tenerUnHijo],
       revision: borrador,
@@ -291,6 +280,22 @@ export const nacimiento: Itinerario = ItinerarioSchema.parse({
         {
           ambito: GRANOLLERS,
           organismo: "Ajuntament de Granollers",
+          necesita: [
+            { unoDe: ["libro-familia", "certificado-nacimiento"] },
+            {
+              unoDe: ["identidad"],
+              nota: "De la madre, el padre o el tutor legal que lo solicita.",
+            },
+            {
+              unoDe: ["autorizacion-otro-progenitor"],
+              aplicaSi: {
+                campo: "empadronamientoConAmbosProgenitores",
+                op: "eq",
+                valor: false,
+              },
+              nota: "Si se empadrona solo con uno de los progenitores.",
+            },
+          ],
           canales: [
             {
               tipo: "en_linea",
@@ -356,16 +361,10 @@ export const nacimiento: Itinerario = ItinerarioSchema.parse({
         "Solicítala cuando el bebé esté dado de alta en la Seguridad Social y empadronado.",
       dependeDe: ["empadronamiento", "alta-beneficiario"],
       necesita: [
-        { unoDe: ["identidad"], nota: "Solo en persona: de quien lo tramita." },
-        {
-          unoDe: ["certificado-empadronamiento"],
-          nota: "Solo en persona: con menos de 3 meses, salvo que el ayuntamiento permita consultarlo en línea.",
-        },
-        {
-          unoDe: ["certificado-nacimiento", "libro-familia"],
-          nota: "Solo en persona: acredita que representas al bebé.",
-        },
+        { unoDe: ["libro-familia", "certificado-nacimiento"] },
+        { unoDe: ["identidad"] },
       ],
+      documentosLocales: true,
       produce: [],
       plazo: { tipo: "sin_plazo" },
       avisos: [
@@ -390,6 +389,20 @@ export const nacimiento: Itinerario = ItinerarioSchema.parse({
         {
           ambito: CATALUNYA,
           organismo: "CatSalut",
+          necesita: [
+            {
+              unoDe: ["identidad"],
+              nota: "Solo en persona: de quien lo tramita.",
+            },
+            {
+              unoDe: ["certificado-empadronamiento"],
+              nota: "Solo en persona: con menos de 3 meses, salvo que el ayuntamiento permita consultarlo en línea.",
+            },
+            {
+              unoDe: ["certificado-nacimiento", "libro-familia"],
+              nota: "Solo en persona: acredita que representas al bebé.",
+            },
+          ],
           canales: [
             {
               tipo: "en_linea",

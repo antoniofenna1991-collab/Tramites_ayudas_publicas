@@ -29,7 +29,7 @@ Comprobado el 2026-11-02. Todo sigue como `borrador` en `packages/contenido/src/
 
 ## Limitación conocida
 
-Los documentos se definen por paso, no por territorio. Por eso la lista del padrón es la de Granollers, con un aviso de que cada ayuntamiento fija la suya. Al añadir municipios, habrá que moverlos a las variantes.
+Solo Granollers tiene documentos del padrón verificados, y solo Cataluña los de la tarjeta sanitaria. En el resto se muestran como "Documentos habituales", con aviso de confirmarlos; esas listas generales proceden de administracion.gob.es.
 
 ## Para aprobar
 

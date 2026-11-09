@@ -32,6 +32,8 @@ export interface PasoPlan {
   /** Variante revisada más local; null si no hay ninguna que mostrar. */
   variante: Variante | null;
   documentos: DocumentoPlan[];
+  /** Los documentos no están verificados para este territorio: confirmarlos con el organismo. */
+  documentosOrientativos: boolean;
   faltantes: CampoFaltante[];
 }
 
@@ -112,14 +114,16 @@ export function construirPlan(
         estado,
         variante: null,
         documentos: [],
+        documentosOrientativos: false,
         faltantes: [],
       };
     }
 
     const faltantes = [...aplicacion.faltantes];
     const documentos: DocumentoPlan[] = [];
+    const variante = resolverVariante(paso, territorio);
 
-    for (const requisito of paso.necesita) {
+    for (const requisito of variante?.necesita ?? paso.necesita) {
       const condicion = requisito.aplicaSi
         ? evaluarCondicion(requisito.aplicaSi, perfil)
         : { estado: "cumple" as const, faltantes: [] };
@@ -161,8 +165,10 @@ export function construirPlan(
     return {
       paso,
       estado,
-      variante: resolverVariante(paso, territorio),
+      variante,
       documentos,
+      documentosOrientativos:
+        paso.documentosLocales === true && variante?.necesita === undefined,
       faltantes,
     };
   });
