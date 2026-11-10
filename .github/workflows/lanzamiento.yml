@@ -16,7 +16,7 @@ permissions:
 jobs:
   rama:
     name: Comprobar que es master
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["ubuntu-latest"]') }}
     steps:
       - run: test "$GITHUB_REF" = "refs/heads/master"
 
@@ -34,7 +34,7 @@ jobs:
   publicar:
     name: Crear etiqueta y lanzamiento
     needs: [ci, seguridad]
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["ubuntu-latest"]') }}
     permissions:
       contents: write
     steps:
