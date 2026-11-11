@@ -1,9 +1,9 @@
 name: Seguridad
 
+# No corre en cada PR: cuesta mas que la CI. Semanal, a mano y en cada lanzamiento.
+# En runners de GitHub: el lunes de madrugada el PC puede estar apagado.
 on:
-  push:
-    branches: [master, development]
-  pull_request:
+  workflow_dispatch:
   schedule:
     # Cada lunes: detecta vulnerabilidades nuevas aunque el código no cambie.
     - cron: "0 5 * * 1"

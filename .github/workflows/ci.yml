@@ -1,18 +1,21 @@
 name: CI
 
+# Solo en PR (y desde lanzamiento.yml). El merge ya llega validado.
 on:
-  push:
-    branches: [master, development]
   pull_request:
   workflow_call:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     name: Formato, lint, tipos, tests y build
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -25,5 +28,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm --filter @tramites/web exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      # e2e (navegador + dependencias del sistema) solo hacia master y en lanzamientos.
+      - if: github.event_name != 'pull_request' || github.base_ref == 'master'
+        run: pnpm --filter @tramites/web exec playwright install --with-deps chromium
+      - if: github.event_name != 'pull_request' || github.base_ref == 'master'
+        run: pnpm test:e2e
